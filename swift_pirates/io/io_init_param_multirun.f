@@ -32,7 +32,7 @@ c       lclose        ==> .true. --> discard particle if it gets
 c                                    too close to a planet. Read in that
 c                                    distance in io_init_pl
 c                                      (logical*2 scalar)
-c       diro          ==> Work directory (created if not existing)
+c       diro          ==> Work directory (dirs/gname; not created here)
 c       dirs          ==> Root directory for diro
 c       gname         ==> generic name of the run (diro = dirs + gname)
 c       outfile       ==>  Name of binary output file (character*256)
@@ -47,7 +47,7 @@ c
 c Remarks:
 c Authors:  Martin Duncan
 c Date:    3/2/93
-c Last revision: 05/27/26 T. A. Stuber, from now on tracked on GitHub
+c Last revision: T. A. Stuber, since 05/27/26 tracked on GitHub
 
         subroutine io_init_param_multirun(infile,t0,tstop,dt,dtout,
      &         dtdump,iflgchk,rmin,rmax,rmaxu,qmin,lclose,diro,dirs,
@@ -65,7 +65,7 @@ c...  Outputs:
 	real*8 dtout,dtdump
 	real*8 rmin,rmax,rmaxu,qmin
         logical*2 lclose
-	character*256 diro,dirs,gname,outfile,fopenstat,dataname
+	character*256 diro,dirs,gname,outfile,fopenstat
 
 c...  Internals
         logical*1 lflg(0:IO_NBITS-1)
@@ -117,8 +117,6 @@ c...  Executable code
            read(7,999) dirs
            read(7,999) gname
            diro = trim(dirs)//'/'//gname
-           dataname = 'mkdir '//trim(diro)
-           call system(dataname)
            read(7,999) outfile
            write(*,*) 'outfile : ', trim(diro)//'/'//outfile
            write(*,*) ' '
