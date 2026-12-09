@@ -12,9 +12,9 @@ c                   test particle file like   tp.in
 c
 c Authors:  Hal Levison \& Martin Duncan
 c Date:    8/25/94
-c Last revision: 05/27/26 Thomas A. Stuber, based on changes from
-c                         Virginie Faramaz-Gorka and Hervé Beust; from
-c                         now on tracked on GitHub
+c Last revision: Thomas A. Stuber, based on changes from Virginie
+c                Faramaz-Gorka and Hervé Beust; since 05/27/26 tracked
+c                on GitHub
 
 
 	include 'swift.inc'
@@ -54,6 +54,9 @@ c Get data for the run and the test particles
      &              iflgchk,rmin,rmax,rmaxu,qmin,lclose,diro,dirs,gname,
      &              outfile,fopenstat)
 	outfile_full=trim(diro)//'/'//outfile
+	if(btest(iflgchk,0).or.btest(iflgchk,1)) then
+	   call system('mkdir -p "'//trim(diro)//'"')
+	endif
 c Prompt and read name of planet data file
 	write(*,*) ' '
 	write(*,*) 'Enter name of planet data file : '
