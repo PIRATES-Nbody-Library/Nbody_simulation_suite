@@ -5,8 +5,9 @@ c Exits program
 c
 c             Input:
 c                 iflg          ==>  status of exit
-c                                       = 0 if normal exit
+c                                       = 0 if normal exit (status 0)
 c                                       = 1 if exit because error
+c                                           (process exit status 1)
 c
 c Remarks:
 c Authors:  Hal Levison
@@ -36,7 +37,11 @@ c...  Executable code
 
       write(*,*) '----------------------------------------------------'
 
-      stop
+      if(iflg.eq.0) then
+         stop
+      else
+         stop 1
+      endif
       end  ! util_exit
 
 c---------------------------------------------------
