@@ -10,6 +10,14 @@ c                   parameter file like       param.in
 c                   planet file like          pl.in
 c                   test particle file like   tp.in
 c
+c                 Frames and dumps are written by step count:
+c                 frames every nout = nint(dtout/dt) steps, dumps every
+c                 ndump = nint(dtdump/dt) steps. The time is computed as
+c                 t = t0 + nstep*dt, not summed, so rounding errors do
+c                 not build up and all sub-runs write frame k at the
+c                 same time. gen_all_multirun chooses dt so that it
+c                 divides dtout.
+c
 c Authors:  Hal Levison \& Martin Duncan
 c Date:    8/25/94
 c Last revision: Thomas A. Stuber, based on changes from Virginie
@@ -29,10 +37,11 @@ c                on GitHub
       integer istat(NTPMAX,NSTAT),i1st
       integer nbod,ntp,nleft
       integer iflgchk,iub,iuj,iud,iue
+      integer*8 nstep,nout,ndump
       real*8 rstat(NTPMAX,NSTATR)
 
       real*8 t0,tstop,dt,dtout,dtdump
-      real*8 t,tout,tdump,tfrac,eoff
+      real*8 t,tfrac,eoff
 
       real*8 rmin,rmax,rmaxu,qmin,rplsq(NPLMAX)
       logical*2 lclose
@@ -53,6 +62,38 @@ c Get data for the run and the test particles
       call io_init_param_multirun(inparfile,t0,tstop,dt,dtout,dtdump,
      &     iflgchk,rmin,rmax,rmaxu,qmin,lclose,diro,dirs,gname,
      &     outfile,fopenstat)
+
+c...    Time step must be positive (the test also catches NaN)
+      if(.not.(dt.gt.0.d0)) then
+         write(*,*) ' SWIFT ERROR: dt must be > 0, dt = ',dt
+         call util_exit(1)
+      endif
+
+c...    Number of steps between frames
+      nout = nint(dtout/dt,8)
+      if(nout.lt.1) then
+         write(*,*) ' SWIFT ERROR: dtout < dt'
+         call util_exit(1)
+      endif
+      if(abs(dble(nout)*dt-dtout).gt.1.d-10*dtout) then
+         write(*,*) ' SWIFT WARNING: dtout is not a multiple of dt'
+         write(*,*) '   Frames are written every nout*dt = ',
+     &        dble(nout)*dt,' instead of every dtout = ',dtout
+      endif
+
+c...    Number of steps between dumps
+      ndump = nint(dtdump/dt,8)
+      if(ndump.lt.1) then
+         write(*,*) ' SWIFT ERROR: dtdump < dt'
+         call util_exit(1)
+      endif
+      if(abs(dble(ndump)*dt-dtdump).gt.1.d-10*dtdump) then
+         write(*,*) ' SWIFT WARNING: dtdump is not a multiple of dt'
+         write(*,*) '   Dumps are written every ndump*dt = ',
+     &        dble(ndump)*dt,' instead of every dtdump = ',dtdump
+      endif
+      nstep = 0
+
       outfile_full=trim(diro)//'/'//outfile
       if(btest(iflgchk,0).or.btest(iflgchk,1)) then
          call system('mkdir -p "'//trim(diro)//'"')
@@ -71,10 +112,8 @@ c Get data for the run and the test particles
       call io_init_tp(intpfile,ntp,xht,yht,zht,vxht,vyht,
      &     vzht,istat,rstat)
 
-c Initialize initial time and times for first output and first dump
+c Initialize initial time
       t = t0
-      tout = t0 + dtout
-      tdump = t0 + dtdump
 
       iub = 20
       iuj = 30
@@ -122,7 +161,8 @@ c***************here's the big loop *************************************
      &        xh,yh,zh,vxh,vyh,vzh,xht,yht,zht,vxht,vyht,
      &        vzht,istat,rstat,dt)
 
-         t = t + dt
+         nstep = nstep + 1
+         t = t0 + dble(nstep)*dt
 
          if(btest(iflgchk,4)) then ! bit 4 is set
             call discard(t,dt,nbod,ntp,mass,xh,yh,zh,vxh,vyh,vzh,
@@ -135,8 +175,8 @@ c***************here's the big loop *************************************
             nleft = ntp
          endif
 
-c if it is time, output orb. elements,
-         if(t .ge. tout) then
+c if it is time (every nout steps), output orb. elements,
+         if(mod(nstep,nout).eq.0) then
 
             if(btest(iflgchk,0)) then ! bit 0 is set
                call io_write_frame(t,nbod,ntp,mass,xh,yh,zh,vxh,
@@ -149,11 +189,10 @@ c if it is time, output orb. elements,
      &              outfile_full,iub,fopenstat)
             endif
 
-            tout = tout + dtout
          endif
 
-c If it is time, do a dump
-         if(t.ge.tdump) then
+c If it is time (every ndump steps), do a dump
+         if(mod(nstep,ndump).eq.0) then
 
             tfrac = (t-t0)/(tstop-t0)
             write(*,998) t,tfrac,nleft
@@ -166,8 +205,6 @@ c If it is time, do a dump
             call io_dump_param_multirun(trim(diro)//'/dump_param.dat',
      &           t,tstop,dt,dtout,dtdump,iflgchk,rmin,rmax,rmaxu,qmin,
      &           lclose,dirs,gname,outfile)
-
-            tdump = tdump + dtdump
 
             if(btest(iflgchk,2)) then ! bit 2 is set
                call anal_energy_write(t,nbod,mass,j2rp2,j4rp4,
