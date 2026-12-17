@@ -9,5 +9,5 @@ FFLAGS="__FFLAGS__"
 for file in *.f; do
   file2=$(echo "$file" | awk -F"." '{print$1}')
   echo "$file2"
-  $FORTRAN $FFLAGS -o "$file2" "$file" -L"$SWIFT_DIR" -lswift
+  $FORTRAN $FFLAGS -I"$SWIFT_DIR" -o "$file2" "$file" -L"$SWIFT_DIR" -lswift
 done
