@@ -9,7 +9,7 @@ c             Input:
 c                 i1st           ==>  = 0 if first step; = 1 not (int scalar)
 c                                     not used here !!!
 c                 nbod           ==>  number of massive bodies (int scalar)
-c                 ntp            ==>  number of massive bodies (int scalar)
+c                 ntp            ==>  number of test particles (int scalar)
 c                 mass           ==>  mass of bodies (real array)
 c                 j2rp2,j4rp4    ==>  J2*radii_pl^2 and  J4*radii_pl^4
 c                                     (real scalars)

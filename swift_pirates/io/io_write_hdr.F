@@ -10,7 +10,7 @@ c             Input:
 c                 iu              ==> unit number to write to
 c                 time          ==>  current time (real scalar)
 c                 nbod          ==>  number of massive bodies (int scalar)
-c                 ntp            ==>  number of massive bodies (int scalar)
+c                 ntp            ==>  number of test particles (int scalar)
 c                 istat           ==>  status of the test paricles
 c
 c Remarks:

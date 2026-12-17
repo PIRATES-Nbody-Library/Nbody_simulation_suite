@@ -8,7 +8,7 @@ c             Input:
 c                 time          ==>  current time (real scalar)
 c                 dt            ==>  time step  (real scalar)
 c                 nbod          ==>  number of massive bodies (int scalar)
-c                 ntp            ==>  number of massive bodies (int scalar)
+c                 ntp            ==>  number of test particles (int scalar)
 c                 mass          ==>  mass of bodies (real array)
 c                 xh,yh,zh      ==>   position in helio coord
 c                                    (real arrays)

@@ -5,7 +5,7 @@ c This subroutine checks to see if there are encounters
 c
 c             Input:
 c                 nbod          ==>  number of massive bodies (int scalar)
-c                 ntp            ==>  number of massive bodies (int scalar)
+c                 ntp            ==>  number of test particles (int scalar)
 c                 mass          ==>  mass of bodies (real array)
 c                 xh,yh,zh      ==>  initial position in helio coord
 c                                    (real arrays)
