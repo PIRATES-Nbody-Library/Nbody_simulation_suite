@@ -14,7 +14,7 @@ c            dtout    ==> time between binary outputs (real scalar)
 c            dtdump   ==> time between dumps  (real scalar)
 c            iflgchk  ==>  =0 don't run diagnostic routines
 c                          bit 0 set ==>  write int*2 binary data file
-c                          bit 1 set ==>  write real*4 binary file
+c                          bit 1 set ==>  write real*8 binary file
 c                          bit 2 set ==>  calc energy of system wrt time
 c                          bit 3 set ==>  calc jacobi of the test particles
 c                          bit 4 set ==>  check if particles are removed
