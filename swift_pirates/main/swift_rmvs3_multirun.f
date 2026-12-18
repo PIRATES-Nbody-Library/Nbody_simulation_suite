@@ -17,6 +17,9 @@ c                 t = t0 + nstep*dt, not summed, so rounding errors do
 c                 not build up and all sub-runs write frame k at the
 c                 same time. gen_all_multirun chooses dt so that it
 c                 divides dtout.
+c                 With LFLAGS bit 1, every frame is also written as
+c                 REAL*8 heliocentric positions and velocities to
+c                 diro/xv8_<outfile> (io_write_frame_xv8, unit 70).
 c
 c Authors:  Hal Levison \& Martin Duncan
 c Date:    8/25/94
@@ -36,7 +39,7 @@ c                on GitHub
 
       integer istat(NTPMAX,NSTAT),i1st
       integer nbod,ntp,nleft
-      integer iflgchk,iub,iuj,iud,iue
+      integer iflgchk,iub,iuj,iud,iue,iux
       integer*8 nstep,nout,ndump
       real*8 rstat(NTPMAX,NSTATR)
 
@@ -47,7 +50,7 @@ c                on GitHub
       logical*2 lclose
 
       character*256 outfile,inparfile,inplfile,intpfile,fopenstat
-      character*256 diro,dirs,gname,outfile_full
+      character*256 diro,dirs,gname,outfile_full,xv8file
 
 
 c-----
@@ -95,6 +98,7 @@ c...    Number of steps between dumps
       nstep = 0
 
       outfile_full=trim(diro)//'/'//outfile
+      xv8file=trim(diro)//'/xv8_'//trim(outfile)
       if(btest(iflgchk,0).or.btest(iflgchk,1)) then
          call system('mkdir -p "'//trim(diro)//'"')
       endif
@@ -119,6 +123,7 @@ c Initialize initial time
       iuj = 30
       iud = 40
       iue = 60
+      iux = 70
 
 c...    Do the initial io write
       if(btest(iflgchk,0)) then ! bit 0 is set
@@ -130,6 +135,9 @@ c     write(*,*) 'CHECKPOINT'
       if(btest(iflgchk,1)) then ! bit 1 is set
          call io_write_frame_r(t0,nbod,ntp,mass,xh,yh,zh,vxh,vyh,vzh,
      &        xht,yht,zht,vxht,vyht,vzht,istat,outfile_full,iub,
+     &        fopenstat)
+         call io_write_frame_xv8(t0,nstep,nbod,ntp,mass,xh,yh,zh,vxh,
+     &        vyh,vzh,xht,yht,zht,vxht,vyht,vzht,istat,xv8file,iux,
      &        fopenstat)
       endif
       if(btest(iflgchk,2)) then ! bit 2 is set
@@ -187,6 +195,9 @@ c if it is time (every nout steps), output orb. elements,
                call io_write_frame_r(t,nbod,ntp,mass,xh,yh,zh,vxh,
      &              vyh,vzh,xht,yht,zht,vxht,vyht,vzht,istat,
      &              outfile_full,iub,fopenstat)
+               call io_write_frame_xv8(t,nstep,nbod,ntp,mass,xh,
+     &              yh,zh,vxh,vyh,vzh,xht,yht,zht,vxht,vyht,vzht,
+     &              istat,xv8file,iux,fopenstat)
             endif
 
          endif

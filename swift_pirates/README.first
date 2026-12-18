@@ -262,6 +262,24 @@ PARAM.IN : This file has all the run-time parameters of the form :
                          id = their index in tp.in.
                          Since 12/2026 this replaces the REAL*4/INTEGER*2
                          format. Older files cannot be read anymore.
+                         In addition, swift_rmvs3_multirun writes the
+                         heliocentric positions and velocities as REAL*8
+                         to a second file, xv8_<binary_outputfile>, in
+                         the same folder and at the same times. It is a
+                         Fortran stream file (native byte order, no
+                         record markers). Each frame:
+                           time (REAL*8), nstep (INTEGER*8),
+                           nbod, nleft (INTEGER*4)             24 bytes
+                           mass(1..nbod) (REAL*8)
+                           for each planet 2..nbod:
+                             x,y,z,vx,vy,vz (REAL*8)
+                           id of each active test particle (INTEGER*4),
+                             in increasing order
+                           for the same particles, in the same order:
+                             x,y,z,vx,vy,vz (REAL*8)
+                         Frame size: 24 + 8*nbod + 48*(nbod-1)
+                         + 52*nleft bytes. nstep is 0 at t0. The other
+                         drivers do not write this file.
           L6:  .true.==> Same as L5 except that Swift writes an XDR file (needs
                          FXDR, see THE CPP FLAGS). In the XDR file the elements
                          are still REAL*4.
