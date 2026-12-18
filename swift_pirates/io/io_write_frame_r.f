@@ -1,7 +1,7 @@
 c*************************************************************************
 c                            IO_WRITE_FRAME_R
 c*************************************************************************
-c write out a whole frame to an real*4 binary file.
+c write out a whole frame to a real*8 binary file.
 c both massive and test particles
 c
 c             Input:
@@ -31,7 +31,7 @@ c
 c Remarks: Based on io_write_frame
 c Authors:  Hal Levison
 c Date:    2/22/94
-c Last revision:
+c Last revision: Thomas A. Stuber; since 05/27/26 tracked on GitHub
 
       subroutine io_write_frame_r(time,nbod,ntp,mass,xh,yh,zh,vxh,
      &           vyh,vzh,xht,yht,zht,vxht,vyht,vzht,istat,oname,

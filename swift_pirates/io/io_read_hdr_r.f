@@ -1,7 +1,7 @@
 c*************************************************************************
 c                            IO_READ_HDR_R
 c*************************************************************************
-c read in header part of the real*4 file
+c read in header part of the real*8 file
 c
 c             Input:
 c                 iu            ==> unit number to write to
@@ -13,10 +13,11 @@ c
 c             Returns:
 c               io_read_hdr_r     ==>   =0 read ok
 c                                    !=0 read failed is set to iostat variable
-c Remarks:
+c Remarks: Record: time (real*8), nbod, nleft (integer*4), 16 bytes.
+c          The outputs are unchanged if the read fails.
 c Authors:  Hal Levison
 c Date:    2/22/94
-c Last revision:
+c Last revision: Thomas A. Stuber; since 05/27/26 tracked on GitHub
 
       integer function io_read_hdr_r(iu,time,nbod,nleft)
 
@@ -31,22 +32,22 @@ c...  Output
       real*8 time
 
 c...  Internals
-      real*4 ttmp
-      integer*2 nleft2,nbod2
+      real*8 ttmp
+      integer*4 nleft4,nbod4
       integer ierr
 
 c----
 c...  Executable code
 
 
-      read(iu,iostat=ierr) ttmp,nbod2,nleft2
+      read(iu,iostat=ierr) ttmp,nbod4,nleft4
       io_read_hdr_r = ierr
       if(ierr.ne.0) then
          return
       endif
 
-      nbod = nbod2
-      nleft = nleft2
+      nbod = nbod4
+      nleft = nleft4
       time = ttmp
 
       return

@@ -1,7 +1,7 @@
 c*************************************************************************
 c                            IO_READ_LINE_R
 c*************************************************************************
-c read one line from real*4 binary file.
+c read one line from real*8 binary file.
 c
 c      Input:
 c            iu       ==> unit number to write to
@@ -17,10 +17,11 @@ c       Returns:
 c      io_read_line_r    ==>   =0 read ok
 c                           !=0 read failed is set to iostat variable
 c
-c Remarks:
+c Remarks: Record: id (integer*4), a,e,inc,capom,omega,capm (real*8),
+c          52 bytes. The outputs are unchanged if the read fails.
 c Authors:  Hal Levison
 c Date:    2/22/94
-c Last revision:
+c Last revision: Thomas A. Stuber; since 05/27/26 tracked on GitHub
 
       integer function io_read_line_r(iu,id,a,e,inc,capom,omega,capm)
 
@@ -35,27 +36,27 @@ c...  Output:
       real*8 a,e,inc,capom,omega,capm
 
 c...  Internals
-      integer*2 id2
-      real*4 a4,e4,inc4,capom4,omega4,capm4
+      integer*4 id4
+      real*8 a8,e8,inc8,capom8,omega8,capm8
       integer ierr
 
 c----
 c...  Executable code
 
-      read(iu,iostat=ierr) id2,a4,e4,inc4,capom4,omega4,capm4
+      read(iu,iostat=ierr) id4,a8,e8,inc8,capom8,omega8,capm8
       io_read_line_r = ierr
       if(ierr.ne.0) then
          return
       endif
 
-      id = id2
+      id = id4
 
-      a = a4
-      e = e4
-      inc = inc4
-      capom = capom4
-      capm = capm4
-      omega = omega4
+      a = a8
+      e = e8
+      inc = inc8
+      capom = capom8
+      capm = capm8
+      omega = omega8
 
       return
       end      ! io_read_line_r

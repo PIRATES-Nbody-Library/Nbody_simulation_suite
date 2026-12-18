@@ -239,19 +239,32 @@ PARAM.IN : This file has all the run-time parameters of the form :
                          to a file called energy.out. (of course this only
                          checks the accuracy of the planetary integrations).
           L5:  .true.==> Write to a binary output file the heliocentric
-                         orbital elements of all bodies and test particles.
-                         The elements are written as REAL*4. The elements are
-                         a,e,i,OMEGA,omega and M, where OMEGA is the long. of
-                         ascending node, omega is arg. of peri. and M is mean
-                         anomaly. ROUTINES TO READ FROM THE BINARY FILE ARE
-                         GIVEN IN FOR EXAMPLE THE ROUTINE "FOLLOW" IN THE
-                         "TOOLS" DIRECTORY. TO USE FOLLOW SIMPLY RESPOND TO
-                         THE PROMPTS (e.g. the last query is for which
-                         particle # to follow - use a positive integer for a
-                         tp or a negative number if you want to follow a
-                         planet (e.g. -3 for the third massive body ie the
-                         second planet).
-          L6:  .true.==> Same as L5 except that Swift write an XDR file.
+                         orbital elements of all massive bodies and test
+                         particles. The elements are written as REAL*8. The
+                         elements are a,e,i,OMEGA,omega and M, where OMEGA is
+                         the long. of ascending node, omega is arg. of peri.
+                         and M is mean anomaly. ROUTINES TO READ FROM THE
+                         BINARY FILE ARE GIVEN IN FOR EXAMPLE THE ROUTINE
+                         "FOLLOW" IN THE "TOOLS" DIRECTORY. TO USE FOLLOW
+                         SIMPLY RESPOND TO THE PROMPTS (e.g. the last query is
+                         for which particle # to follow - use a positive
+                         integer for a tp or a negative number if you want to
+                         follow a planet (e.g. -3 for the third massive body ie
+                         the second planet).
+                         File layout (Fortran unformatted sequential, one
+                         frame every dtout):
+                           header record (16 bytes):
+                             time (REAL*8), nbod, nleft (INTEGER*4)
+                           then one record per body (52 bytes):
+                             id (INTEGER*4), a,e,i,OMEGA,omega,M (REAL*8)
+                         The planets come first, with id = -2 ... -nbod.
+                         Then the nleft active test particles follow, with
+                         id = their index in tp.in.
+                         Since 12/2026 this replaces the REAL*4/INTEGER*2
+                         format. Older files cannot be read anymore.
+          L6:  .true.==> Same as L5 except that Swift writes an XDR file (needs
+                         FXDR, see THE CPP FLAGS). In the XDR file the elements
+                         are still REAL*4.
                  NOTE: L5 and L6 cannot both be set to .true.
 
         rmin is the heliocentric distance at which a tp is stopped because
